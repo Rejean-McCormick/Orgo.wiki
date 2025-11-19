@@ -1,368 +1,506 @@
-````markdown
 # Orgo Wiki
 
-This wiki gives a deeper, more technical view of Orgo than the README:  
-how it thinks about organizations, how information flows, and how the system is structured and customized.
+Internal wiki page for the Orgo repository.
+This is a conceptual and technical overview that goes deeper than the README without repeating it line‑by‑line.
 
 ---
 
-## 1. Mental model: what Orgo actually is
+## Table of contents
 
-At its core, Orgo is a **multi‑tenant case & task backbone** that sits behind whatever “front door” an organization already has (email, forms, APIs, offline sync).
+* [[Conceptual overview](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#conceptual-overview)](#conceptual-overview)
+* [[Core concepts](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#core-concepts)](#core-concepts)
 
-Very simplified:
+  * [[Organizations, users, persons](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#organizations-users-persons)](#organizations-users-persons)
+  * [[Signals → Cases → Tasks](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#signals--cases--tasks)](#signals--cases--tasks)
+  * [[Labels and routing](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#labels-and-routing)](#labels-and-routing)
+  * [[Profiles and parameters](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#profiles-and-parameters)](#profiles-and-parameters)
+* [[Architecture overview](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#architecture-overview)](#architecture-overview)
 
-- Ingest signals (emails, API calls, imports, offline sync).
-- Normalise them into a strict **Case** and **Task** schema.
-- Route them using a **label system** (vertical hierarchy × horizontal role).
-- Enforce consistent **lifecycles and escalation rules**.
-- Feed everything into an **Insights + cyclic review** layer that looks for patterns and systemic risk.
-
-The same engine can be “skinned” for a friend group, a hospital, an NGO, a school, a retail chain, etc., by configuration rather than forks.
-
----
-
-## 2. Core data model
-
-### 2.1 Organizations, users, persons
-
-Orgo is multi‑tenant:
-
-- **Organization**  
-  - Identified by `organization_id`.  
-  - Holds config (timezone, policies, profiles, retention, etc.).
-- **User account**  
-  - Someone who logs into Orgo (staff, volunteer, admin).
-- **Person profile**  
-  - The human the work is about (student, player, employee, citizen, patient, etc.).  
-  - A person may or may not have a user account.
-
-Everything in the system is scoped by `organization_id`.
-
-### 2.2 Cases vs Tasks
-
-Orgo separates *situation* from *work*:
-
-- **Case**
-  - Long‑lived container for a problem, incident, request, pattern, or theme.
-  - Holds label, severity, origin, location, participants, tags, metadata.
-  - Lifecycle: `new → active → monitoring → resolved → closed` (+ `rejected`).
-  - Used for reviews (weekly / monthly / yearly), audits, patterns.
-
-- **Task**
-  - Unit of work that moves a Case (or independent work item) forward.
-  - Has `type` (domain), `severity`, `reactivity_time`, optional `label`, `metadata`, assignee / role.
-  - Lifecycle: `pending → in_progress → blocked → completed / canceled`.
-  - Always tied to a Case or a parent task in non‑trivial flows.
-
-Cases capture **context and history**, Tasks capture **action**.
+  * [[Core services](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#core-services)](#core-services)
+  * [[Domain modules](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#domain-modules)](#domain-modules)
+  * [[Insights module](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#insights-module)](#insights-module)
+* [[Data contracts: Case & Task](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#data-contracts-case--task)](#data-contracts-case--task)
+* [[Cyclic review & pattern detection](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#cyclic-review--pattern-detection)](#cyclic-review--pattern-detection)
+* [[Configuration model](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#configuration-model)](#configuration-model)
+* [[Extending Orgo](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#extending-orgo)](#extending-orgo)
+* [[Example profiles & use cases](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#example-profiles--use-cases)](#example-profiles--use-cases)
+* [[Status and scope](https://chatgpt.com/c/691df168-0cc8-832f-9f5a-47fc912d1ac1#status-and-scope)](#status-and-scope)
 
 ---
 
-## 3. The label system (how information is routed)
+## Conceptual overview
 
-Labels encode where information belongs in the organization and how it should be treated.
+Orgo is a multi‑tenant “nervous system” for organizations:
 
-Canonical structure:
+* It listens to signals (emails, API calls, forms, offline imports).
+* It turns those signals into structured **Cases** and **Tasks**.
+* It routes work using a standardized **label** and **role** system.
+* It tracks **escalation**, **visibility**, and **review** across time.
+* It feeds everything into an **Insights** layer for pattern detection and cyclic reviews. 
 
-```text
-<BASE>.<CATEGORY><SUBCATEGORY>.<HORIZONTAL_ROLE?>
-````
-
-Examples:
-
-* `1.32` – CEO, compliance update.
-* `11.51.HR.Recruitment` – department head, training request, HR recruitment.
-* `100.74.Finance.Reporting` – broadcast to department heads, financial report, finance reporting.
-
-Key elements:
-
-* **Base (vertical axis)**
-
-  * Hierarchy / broadcast level (e.g. CEO, department head, team lead, staff, or reserved broadcast levels like `10/100/1000`).
-* **Category (first decimal)**
-
-  * Type of information (operations, strategy, compliance, customer, training, comms, financial, technical, crisis).
-* **Subcategory (second decimal)**
-
-  * Intent (request, update, decision, report, distribution).
-* **Horizontal role**
-
-  * Functional area: `IT.Support`, `HR.Policy`, `Ops.Maintenance`, `Finance.Audit`, etc.
-
-**Broadcast bases (`10`, `100`, `1000`)**
-
-* Represent informational broadcasts rather than work by default.
-* Do **not** auto‑create mandatory tasks unless explicitly configured.
-
-Labels drive:
-
-* Routing (which queue / role).
-* Visibility and sensitivity.
-* Aggregation in Insights and cyclic reviews.
+The key idea: instead of each department inventing its own tickets, spreadsheets, and inbox rules, Orgo provides a shared schema and flow engine that all domains plug into.
 
 ---
 
-## 4. Information flow: signals → Cases + Tasks → review cycles
+## Core concepts
 
-### 4.1 Ingest layer
+### Organizations, users, persons
+
+Multi‑tenant is first‑class:
+
+* **Organization**
+  A tenant with its own `organization_id`, timezone, policies, and configuration.
+
+* **User**
+  A login account that can access Orgo for one or more organizations (staff, volunteers, admins).
+
+* **Person**
+  A profile for the people *about whom* things happen: students, employees, players, patients, community members, etc. Many persons never log in.
+
+Everything in Orgo (emails, tasks, cases, logs, insights rows) is scoped by `organization_id` and governed by role‑based access control.
+
+---
+
+### Signals → Cases → Tasks
+
+Orgo’s mental model is:
+
+> **Messy signal in → structured Case + Tasks out**
+
+**Signals**
 
 Typical inputs:
 
-* Email (IMAP/SMTP)
+* Incoming email (IMAP/SMTP; with threads, attachments, spam/sensitivity flags).
+* API requests from other systems.
+* UI actions inside Orgo.
+* Offline imports (e.g. `.pst`/`.mbox` processed on a node, synced later).
 
-  * Stored with full message/thread metadata, attachments, parsing flags.
-* APIs / web UIs
+**Transformation**
 
-  * Endpoints that create or update Cases/Tasks directly.
-* Offline sync
+Signals pass through:
 
-  * Imports from `.pst` / `.mbox` or local SQLite databases.
+* An **Email Gateway / Parser** (for email‑based flows).
+* A **Workflow Engine** that applies label rules, domain rules, and org profile parameters.
 
-All inputs are normalised into internal events that hit:
+The engine decides:
 
-* **Workflow engine** (rule evaluation).
-* **Task handler** (canonical Task lifecycle).
-* **Case handler** (Case creation / updates).
+* Do we open a **Case**?
+* Do we create one or more **Tasks**?
+* Which domain/role should work on it?
+* What priority / severity / visibility / reactivity time does it get?
 
-### 4.2 Workflow + routing
+**Tasks**
 
-Routing is rule‑driven:
+* Atomic unit of work.
+* Always follow a canonical lifecycle:
 
-* Match on label, sender, subject, org profile, domain module hints.
-* Decide:
+  * `pending → in_progress → blocked/completed/canceled`
+* Carry:
 
-  * whether to open a Case;
-  * which Tasks to create;
-  * which role or person should receive them;
-  * which `reactivity_time` and severity to apply.
+  * `type` (domain), `metadata.subtype`
+  * `severity`, `priority`
+  * `reactivity_time` (SLA)
+  * `assigned_to_user_id` or `assigned_to_role`
+  * links to `case_id`, files, external systems
 
-Escalation is **time‑based** and **role‑based**:
+**Cases**
 
-* Every Case/Task has a `reactivity_time`.
-* If unresolved when the timer expires, it escalates up the vertical axis (staff → team lead → department head → leadership), with optional changes to severity/priority.
-
-### 4.3 Cyclic overview & patterns
-
-On top of the operational schema there is an **Insights** / analytics layer:
-
-* Star schema (`dim_*` / `fact_*` tables) for Cases, Tasks, Persons, groups, wellbeing, etc.
-* ETL pipeline populates this from the operational DB.
-* Cyclic review rules:
-
-  * weekly: unresolved + critical Cases;
-  * monthly: patterns per department / category / location;
-  * yearly: systemic risk and effectiveness of interventions.
-
-Thresholds like:
-
-* “5 similar incidents in 6 months”
-* “N near‑misses in this location”
-* “Wellbeing down X% in this cohort”
-
-…can automatically open **new Cases** (e.g. audits, systemic reviews) instead of only appearing in dashboards.
+* Long‑lived containers for situations, incidents, patterns, or audits.
+* Group tasks, tags, location, participants, and severity into a single narrative.
+* Participate in weekly/monthly/yearly reviews and pattern detection. 
 
 ---
 
-## 5. Architecture overview
+### Labels and routing
 
-High‑level components:
+Labels encode “what is this” and “who should see it” in one structured string:
 
-* **Core services**
-
-  * `task_handler`: central Task lifecycle, validation, escalation.
-  * `email_parser` / gateway: ingest and normalise email.
-  * `notifier_service`: send email / web / other notifications.
-  * `escalation_manager`: shared escalation logic.
-  * `logger_service`: structured logging across categories.
-
-* **Domain modules**
-
-  * Thin adapters around the core engine (e.g. maintenance, HR, education).
-  * Provide:
-
-    * templates (emails, reports, notifications),
-    * domain‑specific rules (`<domain>_workflow_rules.yaml`),
-    * optional handlers for domain‑specific hooks.
-
-* **Configuration**
-
-  * YAML files for:
-
-    * workflow rules,
-    * organization profiles,
-    * database and email settings,
-    * security and RBAC.
-
-* **Interfaces**
-
-  * API layer (e.g. FastAPI endpoints).
-  * Admin dashboard (for ops and configuration).
-  * Optional web UI for end‑users.
-
-* **Storage**
-
-  * PostgreSQL as primary operational DB.
-  * SQLite for offline nodes.
-  * Redis +/or RabbitMQ for queues and caching.
-  * File storage for attachments if needed.
-
-This structure is designed so that the **core engine is stable**, while domains, orgs and environments plug in via configuration.
-
----
-
-## 6. Configuration, profiles, and customization
-
-Orgo is heavily profile‑driven. A “profile” describes how intense, urgent, and private a given organization’s world is.
-
-Parameters (per profile and/or per org):
-
-* Reactivity and escalation timings.
-* Transparency level (full / balanced / restricted / private).
-* Review frequency (real‑time, weekly, monthly, yearly).
-* Notification scope (user / team / department / org‑wide).
-* Pattern sensitivity and time windows.
-* Severity policy (what escalates immediately).
-* Logging depth and retention.
-* Automation level (manual vs auto‑driven).
+```text
+<BASE>.<CATEGORY><SUBCATEGORY>.<HORIZONTAL_ROLE?>
+```
 
 Examples:
 
-* **Friend group**
+* `1001.91.Operations.Safety`
+  Staff‑level, crisis & emergency, request, Ops/Safety context.
+* `11.51.HR.Recruitment`
+  Department head, training & development, request, HR/Recruitment.
+* `100.74.Finance.Reporting`
+  Broadcast to department heads, financial report, Finance/Reporting.
 
-  * Relaxed reactivity, high transparency, low logging, soft automation.
-* **Hospital**
+Key parts:
 
-  * Immediate reactivity, strict privacy, audit‑grade logging, high automation.
-* **Advocacy group / NGO**
+* **Base (vertical axis)**
+  Level / broadcast scope:
 
-  * Medium reactivity, collaborative transparency, high pattern sensitivity for certain categories.
-* **Retail chain**
+  * `1` – CEO
+  * `2` – C‑level
+  * `11` – Department head
+  * `101` – Team lead
+  * `1001` – Staff
+  * `10/100/1000` – Special broadcast levels
 
-  * Operational focus: moderate reactivity, strong pattern detection for recurrent issues.
+* **Category (first decimal)**
+  Type of information (operations, strategy, compliance, customer, training, comms, finance, tech, crisis).
 
-Configuration is usually split across:
+* **Subcategory (second decimal)**
+  Intent: request / update / decision / report / distribution.
 
-* `config/workflows/` – global routing/escalation logic.
-* `config/organizations/` – profile and per‑org overrides.
-* `config/database/`, `config/security/` – infrastructure & RBAC.
+* **Horizontal role**
+  Functional area, e.g. `IT.Support`, `Ops.Maintenance`, `HR.Policy`.
 
----
+**Broadcast bases (10 / 100 / 1000)**
 
-## 7. Domain modules
-
-Domain modules reuse the same engine for different problem spaces.
-
-Characteristics:
-
-* They **do not** own their own task tables or lifecycles.
-* They define:
-
-  * **Rules**
-
-    * e.g. `maintenance_workflow_rules.yaml`, `hr_workflow_rules.yaml`.
-  * **Templates**
-
-    * e.g. `maintenance_email_template.html`, `grievance_form_template.html`.
-  * Optional metadata conventions for `Task.metadata`.
-
-Examples of domains:
-
-* Maintenance / operations (incidents, repairs, safety).
-* HR (grievances, onboarding, offboarding, performance).
-* Education (student incidents, parent communication, wellbeing).
-* Healthcare, advocacy, municipal services, etc.
-
-Adding a new domain usually means:
-
-1. Add templates and rule files under `domain_modules/<domain>/`.
-2. Define task types and label conventions.
-3. Optionally add lightweight domain handlers to respond to hooks.
+* Used for mass information.
+* **Non‑actionable by default**: they do not automatically create mandatory tasks unless a workflow rule explicitly opts in.
 
 ---
 
-## 8. Logging, security, and compliance
+### Profiles and parameters
 
-Security and auditability are first‑class design constraints.
+A **Profile** describes how “intense” and “strict” an organization is:
 
-### 8.1 Visibility and privacy
+Example knobs (implemented via config, not per‑record):
 
-* Visibility levels like `PUBLIC`, `INTERNAL`, `RESTRICTED`, `ANONYMISED` determine:
+* **Reactivity time** ranges (how fast things must move before escalation).
+* **Transparency vs privacy** (who can see what by default).
+* **Escalation granularity** (how many steps vs “jump straight to the top”).
+* **Review frequency** (real‑time vs weekly vs monthly vs yearly).
+* **Notification scope** (assignee vs team vs department vs org‑wide).
+* **Pattern sensitivity** (how easily repeated incidents become a pattern).
+* **Logging depth & retention**.
+* **Automation level** (manual, assisted, or highly automated).
 
-  * who can see what;
-  * how data is exported;
-  * how it appears in Insights.
-
-* Sensitive workflows (e.g. harassment, HR, some health contexts) can:
-
-  * pseudonymise reporters/subjects;
-  * restrict views to specific roles;
-  * keep full traceability for audits without exposing identities widely.
-
-### 8.2 Logging
-
-Logging is structured by category:
-
-* Workflow logs (routing, creation, escalation, completion).
-* Task logs (state changes, notifications).
-* System logs (startup, configuration, performance).
-* Security logs (access control, role changes, sensitive actions).
-* Email logs (incoming/outgoing mail, errors).
-
-Retention is configurable per category (e.g. 6 months vs multi‑year vs indefinite).
+Out of the box there are predefined profiles like “friend group”, “hospital”, “advocacy group”, “retail chain”, “military”, etc. These are just bundles of parameters; the underlying engine is the same.
 
 ---
 
-## 9. Example deployments (conceptual)
+## Architecture overview
 
-Orgo is intended to be re‑skinned via profiles and rules, not rewrites. Typical shapes:
+At a high level, Orgo is split into:
 
-* **Small tech team**
+* **Core services** – the engine.
+* **Domain modules** – thin adapters for specific areas (maintenance, HR, education, etc.).
+* **Insights** – analytics, reports, and pattern detection.
+* **Infrastructure** – deployment, monitoring, backup, offline sync. 
 
-  * Use Orgo as a consolidated incident / ops / product board fed by shared mailboxes (`ops@`, `support@`, `security@`).
-* **School basketball team**
+### Core services
 
-  * Practices, games, parent comms, volunteer coordination as Tasks and Cases.
-* **Mental health support group**
+Typical core components (names may differ slightly from the actual code):
 
-  * Anonymous requests, group sessions, resource follow‑up, with careful visibility and logging.
-* **Buddhist immigrant community organization**
+* `task_handler`
+  Centralized application of task lifecycle, validation, and escalation.
 
-  * Ceremonies, integration support, legal aid, donation tracking, with high cultural and privacy constraints.
+* `email_parser` / email gateway
+  Polls mailboxes, parses messages, normalizes content, attachments, spam/sensitivity flags.
 
-All of these share:
+* `workflow engine`
+  Applies:
 
-* the same Case/Task contract;
-* the same label and escalation logic;
-* different configuration and templates.
+  * global flow rules,
+  * org‑specific rules,
+  * domain module rules,
+    to decide routing, escalation, and task creation.
+
+* `notifier_service`
+  Sends notifications via email / other channels based on workflow events.
+
+* `logger_service`
+  Writes normalized logs (workflow, system, security, email) with retention governed by config.
+
+* DB connectors and config loader
+  Handle PostgreSQL/SQLite connections, config merging (global ↔ org ↔ environment).
+
+### Domain modules
+
+Domain modules **do not own their own task tables**. Instead, they:
+
+* Declare what they care about via config:
+
+  * label patterns
+  * task types / subtypes
+  * default severities, visibilities, routes
+* Provide optional hooks, e.g.:
+
+  * `on_task_create`
+  * `on_task_update`
+  * `on_escalation`
+
+Typical layout per domain:
+
+* `domain_modules/<domain>/templates/…`
+  Email / notification / report templates.
+
+* `domain_modules/<domain>/rules/*.yaml`
+  Domain‑specific overrides for routing and escalation.
+
+The same case/task engine can power:
+
+* maintenance workflows,
+* HR complaints,
+* education incidents,
+* NGO campaigns,
+* sports teams,
+* small mutual‑aid / wellbeing groups.
+
+### Insights module
+
+The Insights layer is the read‑optimized side:
+
+* Star schema (`insights.dim_*` and `insights.fact_*` tables).
+* ETL jobs/DAGs to hydrate the warehouse from operational tables.
+* Reporting API and/or dashboards on top.
+
+It’s where you answer questions like:
+
+* “How many critical safety incidents in site X in the last 90 days?”
+* “Which departments accumulate the longest unresolved tasks?”
+* “Are harassment complaints clustering around certain teams or locations?” 
+
+Insights are also what drive the cyclic review system (next section).
 
 ---
 
-## 10. Repository layout (high‑level)
+## Data contracts: Case & Task
 
-The actual repo layout may evolve, but the general pattern is:
+Orgo treats the JSON shape for Cases and Tasks as a **locked external contract** (even if the DB schema evolves underneath). 
 
-* `core_services/` – task handler, email, notifications, logging, escalation.
-* `config/` – workflows, organizations, database, security.
-* `domain_modules/` – maintenance, HR, education, etc. (templates + rules).
-* `interfaces/` – API endpoints, web/admin front‑ends, notification adapters.
-* `logs/` – structured logs by category.
-* `tests/` – unit, integration, performance, security tests.
-* `infrastructure/` – deployment, monitoring, health checks.
-* `database/` – schema, migrations, seeds.
-* `documentation/` – deeper design docs beyond this wiki/README.
+### Case (simplified)
 
-Refer to the repo’s `documentation/` directory and the design docs (`Orgo v2 Blueprint…`, “Universal Rules for Information Flow”, etc.) for detailed schemas and contracts.
+Key ideas:
+
+* Stable external ID (`case_id`).
+* Source channel (`email`, `manual`, `api`, `import`).
+* Label + severity + reactivity time.
+* Origin level and role to know where it started in the organization.
+* Flexible `metadata` and `links` for domain‑specific details.
+
+Example sketch:
+
+```jsonc
+{
+  "case_id": "uuid",
+  "source_type": "email",
+  "source_reference": "<message-id>",
+  "label": "1001.91.Operations.Safety",
+  "title": "Wet floor near main entrance",
+  "description": "Reported by staff member",
+  "status": "active",
+  "severity": "medium",
+  "reactivity_time": "PT2H",
+  "origin_vertical_level": 1001,
+  "origin_role": "Operations.Safety",
+  "tags": ["slip-risk", "building-A"],
+  "location": { "site": "Main campus", "area": "Lobby" },
+  "metadata": { "incident_type": "near-miss" },
+  "links": { "tasks": ["…"], "files": ["…"] }
+}
+```
+
+### Task (simplified)
+
+Key ideas:
+
+* Each task is either linked to a `case_id` or is standalone.
+* Has a constrained `status` state machine:
+  `pending`, `in_progress`, `blocked`, `completed`, `canceled`.
+* Carries `reactivity_time` and `severity` for escalation.
+
+Example sketch:
+
+```jsonc
+{
+  "task_id": "uuid",
+  "case_id": "uuid",
+  "type": "maintenance",
+  "label": "101.11.Ops.Maintenance",
+  "title": "Clean wet floor in lobby",
+  "status": "pending",
+  "severity": "medium",
+  "reactivity_time": "PT1H",
+  "created_by_user_id": "uuid",
+  "requester_person_id": "uuid",
+  "assigned_to_role": "Ops.Maintenance",
+  "assigned_to_user_id": null,
+  "due_at": "2025-11-20T12:00:00Z",
+  "tags": ["cleaning"],
+  "metadata": { "subtype": "cleaning", "source": "case" },
+  "links": {}
+}
+```
+
+All services that mutate `status` are expected to enforce the official state machines and reject invalid transitions.
 
 ---
 
-## 11. Non‑goals
+## Cyclic review & pattern detection
 
-Orgo is intentionally **not**:
+Beyond day‑to‑day operations, Orgo continuously reviews cases to surface **patterns and systemic risks**. 
 
-* A generic CRM, ERP, or accounting system.
-* A kanban toy or generic project‑management clone.
-* A BI dashboard product.
+Typical review loops:
 
-It is a **schema‑driven case & task platform** with strong routing, escalation, and pattern‑detection, meant to sit underneath many different organizational surfaces.
+* **Weekly**
 
+  * Focus: unresolved or critical cases.
+  * Input: all `critical` + any `new`/`active`.
+
+* **Monthly**
+
+  * Focus: trends by location, department, category.
+  * Input: all cases from last month, aggregated.
+
+* **Yearly**
+
+  * Focus: systemic issues.
+  * Input: all cases for the year, resolved or not.
+
+Threshold logic (configurable per org) might say things like:
+
+* “If we see ≥5 similar incidents of type X in 6 months, open an audit case.”
+* “If two departments have the same recurring safety issue, escalate to leadership.”
+
+Crucially:
+
+* Crossing a threshold creates **new Cases** (e.g. audits, reviews), not just dashboard entries.
+* Cyclic reviews feed back into the same task/case machinery, so patterns become work, not just charts.
+
+---
+
+## Configuration model
+
+Configuration is mostly YAML‑driven and split into layers. 
+
+Rough taxonomy:
+
+* **Global / base config**
+
+  * Timezone, language, default reactivity windows.
+  * Global logging and retention defaults.
+* **Environment overrides**
+
+  * dev/staging/prod switches (debug flags, endpoints, credentials holders).
+* **Organization config**
+
+  * Profile selection and overrides (privacy, escalation aggressiveness, notification scope).
+  * Organization‑specific routing rules and label ranges.
+* **Domain module config**
+
+  * Domain‑specific workflow rules (e.g. maintenance vs HR).
+  * Template mappings and default parameters.
+
+Recommended conventions:
+
+* Snake_case keys.
+* `<ALL_CAPS>` placeholders for secrets (kept in separate, secured files or environment variables).
+* Validation scripts for:
+
+  * presence of required keys,
+  * correct data types,
+  * environment‑specific overrides.
+
+---
+
+## Extending Orgo
+
+This section is about *how to add new “behavior”* without editing the whole engine.
+
+### Add / adjust a domain workflow
+
+Typical steps:
+
+1. **Define labels and types**
+
+   * Decide which label patterns the domain cares about, e.g. `1001.41.Customer.Support`.
+   * Decide valid `type` / `metadata.subtype` values for tasks.
+
+2. **Create domain config**
+
+   * Add rules under `domain_modules/<domain>/rules/*.yaml`, specifying:
+
+     * label matches,
+     * default severity / reactivity_time,
+     * assignment rules,
+     * optional `auto_create_tasks` for certain broadcasts.
+
+3. **Hook into core services (only if needed)**
+
+   * Implement domain callbacks like `on_task_create` or `on_task_update` to enrich metadata, trigger custom notifications, etc.
+
+4. **Add templates**
+
+   * Put email / report templates under `domain_modules/<domain>/templates/`.
+
+5. **Test**
+
+   * Unit tests for rule matching and Task/Case creation.
+   * Integration tests for end‑to‑end flows (signal → task → escalation → resolution).
+
+### Add a new profile
+
+1. Start from a reference profile (e.g. “friend group” or “hospital”).
+2. Override:
+
+   * reactivity windows,
+   * privacy defaults,
+   * notification scope,
+   * logging depth and retention,
+   * pattern sensitivity.
+3. Attach the profile to an organization via org config.
+
+---
+
+## Example profiles & use cases
+
+A few example “shapes” Orgo can take, using the same engine with different profiles and configs:
+
+* **Friend group / collective**
+
+  * Relaxed reactivity times (days or weeks).
+  * High transparency, minimal logging.
+  * Automation kept low; mostly reminders and light coordination.
+
+* **Hospital incident system**
+
+  * Immediate reactivity on critical tasks.
+  * Restricted visibility with strict audit logs.
+  * High automation for routing and escalation.
+  * Long retention (compliance, investigations).
+
+* **Advocacy NGO**
+
+  * Medium‑fast reactivity.
+  * High emphasis on pattern detection over months (campaigns, incidents).
+  * Balanced transparency: enough visibility to coordinate, but privacy for sensitive cases.
+
+* **Retail chain operations**
+
+  * Moderate reactivity (hours / days).
+  * Pattern detection focused on repeated store‑level issues (stockouts, safety, queues).
+  * Dept‑level dashboards and scheduled reviews.
+
+* **Small community organizations**
+
+  * Same building blocks can support:
+
+    * sports teams,
+    * mental health peer groups,
+    * immigrant communities,
+      with appropriate privacy, tone, and automation settings.
+
+---
+
+## Status and scope
+
+* Orgo is **not**:
+
+  * a CRM/ERP/accounting suite,
+  * a generic kanban toy.
+
+* Orgo **is**:
+
+  * a unified, schema‑driven **case & task platform**,
+  * designed for **routing, escalation, review, and pattern detection** across many domains,
+  * with multi‑tenant safety, offline options, and strong configuration as core concerns.
+
+Use this wiki as the conceptual map; the more detailed technical docs (database schema, module specs, insights config, blueprint sections, etc.) live in the repository documentation and internal spec files.
