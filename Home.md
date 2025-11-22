@@ -3,6 +3,8 @@
 Internal wiki page for the Orgo repository.
 This is a conceptual and technical overview that goes deeper than the README without repeating it line‑by‑line.
 
+https://administrative-efficienc-0u6vhrh.gamma.site/
+
 ---
 
 ## Table of contents
