@@ -17,6 +17,7 @@
 - [[Example Scenarios|Example-Scenarios]]
 - [[Glossary]]
 - [[FAQ]]
+- [[Validation and Release Status|Validation-and-Release-Status]]
 - [[Resources]]
 
 ---

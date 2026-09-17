@@ -17,7 +17,7 @@ An Orgo Task can request an operation, track its progress and record a receipt w
 
 Konnaxion owns its civic/public domain.
 
-A future integration may allow Orgo to coordinate work related to a consultation, deliberation or civic process, but:
+Orgo has a generic provider-bridge pattern for coordinating external operations and retaining references/receipts. A native Interaction Kernel Konnaxion adapter is not claimed by the current implementation snapshot. When Orgo coordinates work related to a consultation, deliberation or civic process, the ownership boundary remains:
 
 ```text
 Orgo Case ≠ Konnaxion Topic
@@ -28,7 +28,7 @@ Orgo Task ≠ Konnaxion Consultation
 
 Kristal owns epistemic artifacts and their semantics.
 
-Orgo may coordinate review or other work around a Kristal operation, but completing an Orgo Task does not automatically mean a Kristal assertion has been validated or recognized.
+Orgo's generic provider bridge can coordinate external operations while retaining opaque references and receipts, but a native Interaction Kernel / Da’at Kristal adapter is not claimed by the current implementation snapshot. Completing an Orgo Task does not automatically mean a Kristal assertion has been validated or recognized.
 
 ## SemantiK Architect
 

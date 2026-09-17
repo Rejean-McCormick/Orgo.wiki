@@ -56,6 +56,13 @@ This lets a maintenance team, a school, a care organization, an association or a
 - [[Glossary]]
 - [[Example Scenarios|Example-Scenarios]]
 - [[FAQ]]
+- [[Validation and Release Status|Validation-and-Release-Status]]
+
+## Current validation snapshot
+
+As of **2026-09-17**, the current development tree has passed Orgo's complete local automated validation chain: database, deep validation, browser validation and production-like acceptance. The acceptance path includes backup/restore, an isolated Docker deployment and 24/24 Chromium journeys.
+
+See [[Validation and Release Status|Validation-and-Release-Status]] for the exact scope and the distinction between local production-like evidence and a real production deployment.
 
 ## What Orgo is not
 
