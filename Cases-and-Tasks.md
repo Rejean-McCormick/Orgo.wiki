@@ -1,5 +1,12 @@
 # Cases and Tasks
 
+## Tandem previews must not create a Case or Task
+
+The Tandem P4/P5 preflight contracts do not create Case/Task records. A signed World response is not an admission authorization. The P5 documentation reports missing persistent approval and trusted runtime readers, plus a need for idempotent atomic admission with concurrent-state checks. Do not interpret fixture tasks as records in the operational database. The P6–P12 one-pass package is synthetic rehearsal, not evidence of real admission.
+
+**Snapshot references:** `docs/Technical-Reference/TANDEM_EDUCATION_P5_SIGNED_WORLD_PREFLIGHT.md`, `README_TANDEM_P6_P12.md`.
+
+
 Cases and Tasks are the two most important work objects in Orgo.
 
 ## Task: the unit of work

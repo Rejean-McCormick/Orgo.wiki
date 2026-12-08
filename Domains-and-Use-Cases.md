@@ -55,3 +55,24 @@ A domain can have rich business rules and additional data without redefining:
 The same pattern can support other organizational settings when their specialized data and rules can be layered around the common work backbone.
 
 Orgo's semantic charters help describe these domains without turning every vocabulary difference into a new core schema.
+
+## Référence propriétaire — snapshot du 7 décembre 2026
+
+Domain contract, not production readiness.
+
+### 1. Purpose
+
+Domain modules adapt specialized work to the common Orgo **Work** bounded context (Case + Task ownership).
+
+Implemented domain families in the current snapshot include Maintenance, HR and Education.
+
+### 2. Invariant
+
+```text
+domain work object
+≠ independent Task lifecycle
+```
+
+A domain module may own domain-specific extension tables, validation and projections. The canonical executable unit remains `Task`; durable shared context remains `Case` when used. Canonical mutations enter through Work public APIs.
+
+Source du dépôt : `docs/Technical-Reference/v3/4-Orgo v3 - Domain Modules.md` (extrait documentaire ; les résultats de test mentionnés sont ceux de la source, non réexécutés pour cette mise à jour).

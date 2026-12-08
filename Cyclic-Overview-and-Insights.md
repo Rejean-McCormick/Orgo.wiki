@@ -48,3 +48,17 @@ pattern detected
 ```
 
 That keeps analysis and action connected without confusing them.
+
+## Référence propriétaire — snapshot du 7 décembre 2026
+
+v3 specification, separate from deployment and access qualification.
+
+### 5. Current web surface
+
+The current Next.js web entrypoint routes `/` to `InsightsOverviewPage`. The supplied snapshot does not contain a mature route tree for all Orgo functions; documentation must not present unimplemented pages as active routes.
+
+### 6. Current data-access implementation
+
+The current `AppModule` configures a TypeORM datasource for Insights using `INSIGHTS_WAREHOUSE_URL` with `DATABASE_URL` fallback, while operational core persistence is Prisma-based. This is a current implementation choice, not a required architectural split.
+
+Source du dépôt : `docs/Technical-Reference/v3/6-Orgo v3 - Insights and Analytics.md` (extrait documentaire ; les résultats de test mentionnés sont ceux de la source, non réexécutés pour cette mise à jour).

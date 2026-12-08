@@ -1,10 +1,23 @@
 # Validation and Release Status
 
-This page summarizes the current validation state of Orgo without replacing the detailed technical evidence kept in the main repository documentation.
+## Offline Tandem test scope — 2026-12-08
 
-## Current development status
+33 Node tests from five Tandem modules passed, and a separate review-plan harness accepted seven Akor intents / 63 steps with a simulated Worlds scope report. The actual Worlds checkout was not supplied; P5/P6–P12 cross-repository invocation, database/runtime, teacher and grant authorities, network and VPS remain unqualified. See [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence).
 
-As of **2026-09-17**, the current Orgo development tree has passed the complete local automated validation chain available in LevelUpDiag:
+> **December 7, 2026 update:** Tandem P6–P12 is a synthetic rehearsal, FakePlant corrections are guarded source paths, and December 3 Docker recovery is infrastructure evidence only. See [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence). Dated evidence below retains its original scope.
+
+## October 27, 2026 — source-verified update
+
+The older sections below are retained for context; read the current code-backed checkpoint: [Source-verified code status — October 27, 2026](Code-Status-2026-10-27).
+
+**The full acceptance evidence is historical (September 17) and the Kristal v6 migration was checked with a narrower campaign; operational authority remains with Orgo.**
+
+
+This page preserves the **September 17, 2026 historical full-acceptance campaign**. It is not evidence of a renewed full acceptance run on the October 27 source snapshot. Consult [Source-verified code status — October 27, 2026](Code-Status-2026-10-27) for the later, narrower Kristal-v6 checks and current source scope.
+
+## Full acceptance — historical checkpoint (September 17, 2026)
+
+The Orgo development tree tested on **2026-09-17** passed the complete local automated validation chain available in LevelUpDiag:
 
 | Campaign | Result | What it establishes |
 | --- | --- | --- |
@@ -58,6 +71,6 @@ Those remain separate acceptance boundaries when a deployment enables them.
 
 ## Practical interpretation
 
-Orgo's current development tree is **locally production-acceptance green** for the automated scope above.
+The development tree validated on **2026-09-17** was **locally production-acceptance green** for the automated scope above. This historical result must not be attributed to a different commit or the October 27 snapshot without rerunning the full chain.
 
 The next release step is not another generic local test pass; it is to identify the exact release commit, retain its evidence, and then intentionally decide whether to cut a new release candidate or production release.

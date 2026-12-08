@@ -1,5 +1,9 @@
 # Reactivity and Escalation
 
+## Implemented source boundary
+
+The supplied Prisma schema declares `EscalationPolicy`, `EscalationInstance` and `EscalationEvent` as distinct records. `EscalationActionType` includes `notify_role`, `notify_user`, `auto_reassign`, `auto_close` and `raise_severity`. These are declared capabilities, not a guarantee that each is enabled or authorized in every tenant. The worker handles SLA/escalation; an organization policy must admit the applicable action. Do not equate escalation with successful completion or grant permissions based solely on a routing label.
+
 Orgo distinguishes **reactivity** from a simple final deadline.
 
 A deadline answers:

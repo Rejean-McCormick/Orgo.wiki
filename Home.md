@@ -1,5 +1,13 @@
 # Orgo
 
+> **December 7, 2026 snapshot update.** Tandem P6–P12 is a synthetic rehearsal, FakePlant corrections are guarded source paths, and December 3 Docker recovery is infrastructure evidence only.
+
+- [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence)
+- [Architecture multilingue cible](Architecture-multilingue-cible)
+
+**Historical source-verified baseline (October 27, 2026):** The full acceptance evidence is historical (September 17) and the Kristal v6 migration was checked with a narrower campaign; operational authority remains with Orgo. See [Source-verified code status — October 27, 2026](Code-Status-2026-10-27) for source evidence and limitations.
+
+
 **Orgo is a coordination system for turning messy signals into clear, accountable work.**
 
 Organizations rarely receive work in a neat format. A request may begin as an email, a form, a conversation, a report, a recurring issue or a system event. Orgo gives these signals a common operational language so they can be understood, routed, acted on and reviewed without forcing every organization into the same workflow.
@@ -23,6 +31,10 @@ new work can be created when action is needed
 ```
 
 Orgo is multi-tenant: each **Organization** has its own work, people, policies and behavioral profile.
+
+## Architecture reading path
+
+[How Orgo works](How-Orgo-Works) · [Signals and workflows](Signals-and-Workflows) · [Interoperability](Interoperability)
 
 ## What makes Orgo different
 
@@ -82,3 +94,7 @@ Orgo coordinates work and keeps operational state. When another system owns the 
 ---
 
 **Technical implementation details live in the Orgo documentation.** This wiki focuses on the public-facing concepts and how Orgo is meant to be understood and used.
+
+## Contrôle des intégrations (27 octobre 2026)
+
+Voir [[Integration-Verification-2026-10-27]] pour les versions et frontières des dépôts satellites, avec preuves et limites.

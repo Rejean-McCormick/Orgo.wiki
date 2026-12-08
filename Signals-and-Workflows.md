@@ -2,6 +2,14 @@
 
 A major Orgo principle is that **an incoming signal is not automatically a task**.
 
+## Durable effects and rejection semantics
+
+A Signal is durably accepted before evaluation. A pure evaluator computes actions against the frozen workflow version. Internal changes remain transactional; external actions are queued and have operation/receipt boundaries. Process managers retain durable execution context across callbacks, timers and human review. A receipt or repeated request cannot be treated as a second authorization; mutations use idempotency and revision checks.
+
+Identity and tenant scope are resolved through the owner identity service, not merely asserted in an ingress payload. Work access is checked by scoped grants. Offline replay and queued delivery preserve these same invariants. A failed operation, revoked actor or revision conflict is not a successful workflow completion. Review local verification for rollback, idempotency, lease fencing and provider-boundary tests before claiming qualification.
+
+**Source basis (7 December snapshot):** `Orgo/docs/Technical-Reference/ARCHITECTURE_TO_CODE.md`; `Orgo/apps/api/src/orgo/modules/orchestration/evaluator.ts`; `Orgo/apps/api/src/orgo/modules/orchestration/workflow.service.ts`; `Orgo/apps/api/src/orgo/modules/orchestration/process-manager.service.ts`. Source inspection only; no fresh test run.
+
 ## Signals
 
 A Signal is something Orgo receives that may require interpretation or action.

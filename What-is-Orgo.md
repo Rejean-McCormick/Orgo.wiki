@@ -1,5 +1,9 @@
 # What is Orgo?
 
+## From signal to accountable work
+
+The current source declares persisted Signal, WorkflowVersion, Case, Task, WorkEvent, DurableProcess, OutboxMessage and IntegrationOperation models. An external effect is not a Task status: it has its own operation identity and receipt. The interaction target uses the same work through different lenses (workroom, task, plan, decision, review); it does not introduce separate mutable copies or change backend authorization. See [How Orgo Works](How-Orgo-Works) and [Signals and Workflows](Signals-and-Workflows).
+
 Orgo is a **multi-tenant workflow and coordination system**.
 
 Its purpose is simple to state: take the many things that happen around an organization and turn the ones that require attention into structured, traceable work.

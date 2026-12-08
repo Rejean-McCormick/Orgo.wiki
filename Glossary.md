@@ -1,5 +1,18 @@
 # Glossary
 
+## Runtime distinctions in the supplied schema
+
+| Concept | Contract boundary |
+|---|---|
+| Signal | Persisted accepted input; `RECEIVED`, `PROCESSED`, `REJECTED` |
+| WorkflowVersion | Versioned executable definition, distinct from an instance |
+| WorkEvent | Operational history; not an external receipt |
+| OutboxMessage | Durable post-commit delivery; `PENDING`, `PROCESSING`, `SUCCEEDED`, `DEAD` |
+| IntegrationOperation | External effect tracked by Orgo; `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED` |
+| DurableProcess | Explicit ordered plan and its progress; not a second Task lifecycle |
+
+These types are present in `apps/api/prisma/schema.prisma`. Delivery success, operation success and Task completion are not interchangeable; the operational context owns each transition. The older conceptual definitions below remain useful.
+
 This page uses public-facing definitions. The technical documentation contains the exact contracts and schemas.
 
 ## Organization

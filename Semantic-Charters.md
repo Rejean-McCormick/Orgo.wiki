@@ -47,3 +47,27 @@ The public principle is:
 The charter concept is compatible with a filtered local subset of public semantic data. Orgo does not need to import the entire Wikidata graph just to use common identifiers.
 
 This keeps semantic assistance useful in local/offline environments while preserving Orgo's own workflow model.
+
+## Référence propriétaire — snapshot du 7 décembre 2026
+
+Domain vocabulary reference; no runtime qualification implied.
+
+### Scope
+
+Orgo charters provide a semantic vocabulary/reference layer using selected Wikidata QIDs/properties plus Orgo refinements. They **do not replace** the canonical Task/Case/workflow model, do not create a second lifecycle, and do not give external Wikidata state write authority over Orgo.
+
+Charter composition is a classification/semantic concern; operational work still enters the Orgo core through explicit signals, Cases, Tasks and workflow rules.
+
+---
+
+### 10) Naming/numbering summary (the “hard rules”)
+
+* **P**: `P####` (Wikidata property IDs)
+* **R**: `R####NNN` where `####` = base P number, `NNN` = 001..999
+* **S**:
+
+  * `S####NNN` if based on `P####`
+  * `S0000NNN` if `based_on = null`
+* Domain/family/general are **file-level**, not encoded in the ID.
+
+Source du dépôt : `docs/Technical-Reference/Semantic-Charters.md` (extrait documentaire ; les résultats de test mentionnés sont ceux de la source, non réexécutés pour cette mise à jour).
