@@ -1,5 +1,11 @@
 # Orgo
 
+<!-- koa-wiki-source-review-20261223:begin -->
+> **Source review — 23 December 2026.** The current source records EkoH work transfer, local Kristal Operations and guarded Interaction Kernel reconciliation, distinct from production rollout.
+>
+> **Version/scope: ** 0.2.0 (operational owner, bounded local development evidence). See [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23) for sources, limitations and dated evidence.
+<!-- koa-wiki-source-review-20261223:end -->
+
 > **December 7, 2026 snapshot update.** Tandem P6–P12 is a synthetic rehearsal, FakePlant corrections are guarded source paths, and December 3 Docker recovery is infrastructure evidence only.
 
 - [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence)

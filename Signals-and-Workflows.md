@@ -1,5 +1,9 @@
 # Signals and Workflows
 
+<!-- koa-wiki-source-review-20261223:topic -->
+> **23 December 2026 source update.** The 15 December report records nine verified links across the identified synthetic pilots; these are neither nine completed jobs nor automatic assignments. The 17 December Kristal Operations report is local authenticated restoration/readback evidence, not production admission. [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23).
+
+
 A major Orgo principle is that **an incoming signal is not automatically a task**.
 
 ## Durable effects and rejection semantics

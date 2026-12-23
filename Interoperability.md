@@ -1,5 +1,9 @@
 # Interoperability
 
+<!-- koa-wiki-source-review-20261223:topic -->
+> **23 December 2026 source update.** keenKonnect owns source projects/tasks; Orgo owns transferred tasks. The stable keenkonnect.orgo-work-source/1 provenance includes universe, World/release, project and source task IDs; replay preserves the Orgo work identity, not a content hash alone. [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23).
+
+
 ## Tandem review is not operational interop admission
 
 The P2 planner binds the exact Akor intent bytes and declared tenant/World/release; P3 adds independently injected authority lookups, and P5 adds a signed challenge-bound World witness. Even the synthetic dry-run returns the six authority flags false. The actual Worlds repository was unavailable in V11; simulated reports can demonstrate planner compatibility but cannot establish authority. See [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence).

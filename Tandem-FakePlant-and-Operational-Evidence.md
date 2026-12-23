@@ -1,5 +1,9 @@
 # Tandem FakePlant and Operational Evidence
 
+<!-- koa-wiki-source-review-20261223:topic -->
+> **23 December 2026 source update.** Educational evidence remains distinct from a finished Orgo task or academic mastery. Owner permission, real identities, external systems and production data require separate qualification. [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23).
+
+
 ## Evidence ledger — 2026-12-08 offline rerun
 
 Five owner test files (review plan, P3 prerequisites, P4 session-bound preview, P5 signed preview, P6–P12 one-pass unit scenarios) passed **33 Node tests**. The separately executed V11 P1/P2 chain produced seven valid synthetic Akor intents (63 tasks) and seven Orgo `REVIEW_ONLY` results using a simulated Worlds scope report. The planner checks exact intent SHA-256, scope and task refs and refuses forged authority, changed scope and stale hash. This is not a rerun of the complete P2/P5/P6–P12 multi-repo checks: Orgo_Worlds is missing.

@@ -1,5 +1,9 @@
 # Validation and Release Status
 
+<!-- koa-wiki-source-review-20261223:topic -->
+> **23 December 2026 source update.** Current IK receive/replay checks legacy/v2 decision references, provenance, permissions and historical locking; divergent operations require owner reconciliation. Receiver-first deployment and a guarded readback are explicitly bounded. [Source review — 23 December 2026](Etat-du-snapshot-2026-12-23).
+
+
 ## Offline Tandem test scope — 2026-12-08
 
 33 Node tests from five Tandem modules passed, and a separate review-plan harness accepted seven Akor intents / 63 steps with a simulated Worlds scope report. The actual Worlds checkout was not supplied; P5/P6–P12 cross-repository invocation, database/runtime, teacher and grant authorities, network and VPS remain unqualified. See [Tandem FakePlant and Operational Evidence](Tandem-FakePlant-and-Operational-Evidence).
